@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 自定义滚动条 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* 弹窗定位 */
+.popup-overlay {
+  pointer-events: auto;
+  transform: translate(-50%, -110%);
+}
+
+/* 灾害列表项 */
+.disaster-item {
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+.disaster-item:hover {
+  background-color: #f8fafc;
+}
+.disaster-item.active {
+  background-color: #eff6ff;
+  border-left-color: #2563eb;
+}

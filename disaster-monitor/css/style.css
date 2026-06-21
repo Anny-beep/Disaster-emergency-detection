@@ -1,0 +1,56 @@
+/* 自定义滚动条 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* 地图工具按钮 */
+.map-tool-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  transition: all 0.2s;
+}
+
+/* 弹窗定位 */
+#popup {
+  pointer-events: auto;
+  transform: translate(-50%, -110%);
+}
+
+/* 灾害列表项 */
+.disaster-item {
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+.disaster-item:hover {
+  background-color: #f8fafc;
+}
+.disaster-item.active {
+  background-color: #eff6ff;
+  border-left-color: #2563eb;
+}
+
+/* OpenLayers 覆盖层微调 */
+.ol-overlay-container {
+  will-change: transform;
+}
+
+/* 动画效果 */
+@keyframes pulse-ring {
+  0% { transform: scale(0.33); opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+
+/* 缓冲区虚线动画 */
+.buffer-animated {
+  stroke-dasharray: 8 4;
+  animation: dash 1s linear infinite;
+}
+@keyframes dash {
+  to { stroke-dashoffset: -12; }
+}

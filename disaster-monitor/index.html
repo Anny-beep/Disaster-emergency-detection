@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>灾害应急监测 WebGIS 系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="h-screen w-screen overflow-hidden bg-gray-100 text-gray-800">
+  <!-- Header -->
+  <header class="h-14 bg-slate-800 text-white flex items-center justify-between px-4 shadow-md z-20 relative">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-house-crack text-red-400 text-xl"></i>
+      <h1 class="text-lg font-bold tracking-wide">灾害应急监测 WebGIS 系统</h1>
+    </div>
+    <div class="flex items-center gap-4 text-sm">
+      <span id="current-time"></span>
+      <div class="flex gap-2">
+        <span class="px-2 py-1 rounded bg-blue-600 text-xs">暴雨内涝 <b id="count-flood">0</b></span>
+        <span class="px-2 py-1 rounded bg-orange-500 text-xs">森林火灾 <b id="count-fire">0</b></span>
+        <span class="px-2 py-1 rounded bg-red-600 text-xs">地震 <b id="count-quake">0</b></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex h-[calc(100vh-3.5rem)]">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-80 bg-white shadow-lg flex flex-col transition-all duration-300 z-10">
+      <div class="p-4 border-b">
+        <h2 class="font-bold text-slate-700 mb-3"><i class="fa-solid fa-layer-group mr-2"></i>图层控制</h2>
+        <div class="space-y-2 text-sm">
+          <label class="flex items-center gap-2"><input type="checkbox" checked data-layer="flood" class="layer-toggle accent-blue-600"> 暴雨内涝监测点</label>
+          <label class="flex items-center gap-2"><input type="checkbox" checked data-layer="wildfire" class="layer-toggle accent-orange-500"> 森林火灾监测点</label>
+          <label class="flex items-center gap-2"><input type="checkbox" checked data-layer="earthquake" class="layer-toggle accent-red-600"> 地震监测点</label>
+          <label class="flex items-center gap-2"><input type="checkbox" checked data-layer="facility" class="layer-toggle accent-gray-500"> 基础设施</label>
+          <label class="flex items-center gap-2"><input type="checkbox" data-layer="heatmap" class="layer-toggle accent-purple-600"> 灾害热力图</label>
+        </div>
+      </div>
+
+      <div class="p-4 border-b">
+        <h2 class="font-bold text-slate-700 mb-3"><i class="fa-solid fa-filter mr-2"></i>属性查询</h2>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-gray-500 mb-1">灾害类型</label>
+            <select id="filter-type" class="w-full border rounded px-2 py-1">
+              <option value="all">全部</option>
+              <option value="flood">暴雨内涝</option>
+              <option value="wildfire">森林火灾</option>
+              <option value="earthquake">地震</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-500 mb-1">灾害等级</label>
+            <select id="filter-level" class="w-full border rounded px-2 py-1">
+              <option value="all">全部</option>
+              <option value="1">I级（特别严重）</option>
+              <option value="2">II级（严重）</option>
+              <option value="3">III级（较重）</option>
+              <option value="4">IV级（一般）</option>
+            </select>
+          </div>
+          <button id="btn-filter" class="w-full bg-slate-700 text-white py-1.5 rounded hover:bg-slate-800 transition">执行筛选</button>
+          <button id="btn-reset" class="w-full bg-gray-200 text-gray-700 py-1.5 rounded hover:bg-gray-300 transition">重置</button>
+        </div>
+      </div>
+
+      <div class="p-4 border-b flex-1 overflow-y-auto">
+        <h2 class="font-bold text-slate-700 mb-3"><i class="fa-solid fa-bullseye mr-2"></i>影响范围分析</h2>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-gray-500 mb-1">分析半径 (km)</label>
+            <input type="range" id="buffer-radius" min="1" max="50" value="10" class="w-full accent-red-600">
+            <div class="flex justify-between text-xs text-gray-400">
+              <span>1km</span>
+              <span id="radius-value" class="font-bold text-slate-600">10 km</span>
+              <span>50km</span>
+            </div>
+          </div>
+          <div id="selected-disaster-info" class="p-2 bg-gray-50 rounded border text-xs hidden">
+            <p class="font-bold text-slate-700 mb-1">已选灾害：</p>
+            <span id="sel-type"></span> - <span id="sel-name"></span>
+          </div>
+          <button id="btn-buffer" class="w-full bg-red-600 text-white py-1.5 rounded hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>生成影响范围</button>
+          <button id="btn-clear-buffer" class="w-full bg-gray-200 text-gray-700 py-1.5 rounded hover:bg-gray-300 transition">清除分析结果</button>
+          
+          <div id="analysis-result" class="hidden mt-2">
+            <div class="text-xs font-bold text-slate-700 mb-1">范围内设施统计：</div>
+            <ul class="text-xs space-y-1 text-gray-600" id="facility-list"></ul>
+          </div>
+        </div>
+        
+        <div class="mt-6">
+          <h2 class="font-bold text-slate-700 mb-2"><i class="fa-solid fa-list mr-2"></i>灾害事件列表</h2>
+          <div id="disaster-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Map -->
+    <main class="flex-1 relative">
+      <div id="map" class="w-full h-full"></div>
+      
+      <!-- Map Controls -->
+      <div class="absolute top-4 right-4 flex flex-col gap-2 z-10">
+        <div class="bg-white rounded shadow-md p-1 flex flex-col gap-1">
+          <button class="map-tool-btn p-2 hover:bg-gray-100 rounded" title="底图切换" id="btn-basemap"><i class="fa-solid fa-map"></i></button>
+          <button class="map-tool-btn p-2 hover:bg-gray-100 rounded" title="全屏" id="btn-fullscreen"><i class="fa-solid fa-expand"></i></button>
+          <button class="map-tool-btn p-2 hover:bg-gray-100 rounded" title="复位" id="btn-reset-view"><i class="fa-solid fa-crosshairs"></i></button>
+        </div>
+        <div id="basemap-panel" class="hidden bg-white rounded shadow-md p-2 w-32 text-xs">
+          <div class="cursor-pointer hover:bg-gray-100 p-1.5 rounded mb-1 basemap-option" data-type="osm">OpenStreetMap</div>
+          <div class="cursor-pointer hover:bg-gray-100 p-1.5 rounded mb-1 basemap-option" data-type="carto">CartoDB 深色</div>
+          <div class="cursor-pointer hover:bg-gray-100 p-1.5 rounded basemap-option" data-type="satellite">卫星影像</div>
+        </div>
+      </div>
+      
+      <!-- Legend -->
+      <div class="absolute bottom-4 right-4 bg-white/90 backdrop-blur rounded shadow-md p-3 text-xs z-10">
+        <div class="font-bold mb-2 text-slate-700">图例</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 rounded-full bg-blue-500"></span> 暴雨内涝</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 rounded-full bg-orange-500"></span> 森林火灾</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 rounded-full bg-red-600"></span> 地震</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 rounded-full bg-gray-500"></span> 基础设施</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-300/50 border border-red-500"></span> 影响范围</div>
+      </div>
+
+      <!-- Popup -->
+      <div id="popup" class="hidden absolute z-20 bg-white rounded-lg shadow-xl p-0 w-64 border border-gray-200">
+        <div class="flex justify-between items-center p-3 border-b bg-gray-50 rounded-t-lg">
+          <h3 class="font-bold text-sm text-slate-700" id="popup-title">详情</h3>
+          <button id="popup-close" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-3 text-sm space-y-1" id="popup-content"></div>
+        <div class="p-3 border-t bg-gray-50 rounded-b-lg">
+          <button id="btn-select-for-analysis" class="w-full bg-red-50 text-red-600 text-xs py-1 rounded border border-red-200 hover:bg-red-100">设为分析目标</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
