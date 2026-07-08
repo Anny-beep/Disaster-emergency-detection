@@ -4,7 +4,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 </script>
-
+<!-- 地图工具栏组件 -->
 <template>
   <div class="absolute top-4 right-4 flex flex-col gap-2 z-10">
     <div class="bg-white rounded shadow-md flex flex-col">

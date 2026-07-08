@@ -53,15 +53,22 @@ export interface AmapForecast {
   nightPower: string
 }
 
-// 等待 AMap 全局对象可用
+// 等待 AMap 全局对象可用（最多等待 10 秒）
 function waitAMap(): Promise<any> {
   return new Promise((resolve) => {
+    if (typeof window === 'undefined') return resolve(null)
+    
+    let attempts = 0
+    const MAX_ATTEMPTS = 50
+    const INTERVAL = 200
+    
     const check = () => {
       const AMap = (window as any).AMap
       if (AMap) return resolve(AMap)
-      setTimeout(check, 200)
+      if (attempts >= MAX_ATTEMPTS) return resolve(null)
+      attempts++
+      setTimeout(check, INTERVAL)
     }
-    if (typeof window === 'undefined') return resolve(null)
     check()
   })
 }
@@ -75,7 +82,7 @@ export function useAmapPOI() {
 
   async function search(keyword: string, city: string = '成都') {
     const AMap = await waitAMap()
-    if (!AMap) return []
+    if (!AMap) { error.value = '高德地图 JSAPI 加载失败，请检查网络连接'; return [] }
     loading.value = true
     error.value = null
     return new Promise<AmapPOI[]>((resolve) => {
@@ -128,7 +135,7 @@ export function useAmapPOI() {
 
   async function searchNearby(keyword: string, center: number[], radius: number = 5000) {
     const AMap = await waitAMap()
-    if (!AMap) return []
+    if (!AMap) { error.value = '高德地图 JSAPI 加载失败，请检查网络连接'; return [] }
     loading.value = true
     return new Promise<AmapPOI[]>((resolve) => {
       try {
@@ -171,7 +178,7 @@ export function useAmapPOI() {
   async function autoComplete(keyword: string, city: string = '成都') {
     if (!keyword) { suggestions.value = []; return [] }
     const AMap = await waitAMap()
-    if (!AMap) return []
+    if (!AMap) { error.value = '高德地图 JSAPI 加载失败，请检查网络连接'; return [] }
     return new Promise<AmapPOI[]>((resolve) => {
       try {
         const auto = new AMap.AutoComplete({ city })
@@ -206,7 +213,7 @@ export function useAmapPOI() {
 export function useAmapGeocoder() {
   async function geocode(address: string, city: string = '成都'): Promise<{ location: number[]; formattedAddress?: string } | null> {
     const AMap = await waitAMap()
-    if (!AMap) return null
+    if (!AMap) { console.error('高德地图 JSAPI 加载失败，请检查网络连接'); return null }
     return new Promise((resolve) => {
       try {
         const geocoder = new AMap.Geocoder({ city })
@@ -229,7 +236,7 @@ export function useAmapGeocoder() {
 
   async function reverseGeocode(lon: number, lat: number): Promise<string | null> {
     const AMap = await waitAMap()
-    if (!AMap) return null
+    if (!AMap) { console.error('高德地图 JSAPI 加载失败，请检查网络连接'); return null }
     return new Promise((resolve) => {
       try {
         const geocoder = new AMap.Geocoder({})
@@ -258,7 +265,7 @@ export function useAmapRoute() {
 
   async function plan(start: number[], end: number[], mode: 'driving' | 'walking' | 'riding' = 'driving') {
     const AMap = await waitAMap()
-    if (!AMap) return null
+    if (!AMap) { error.value = '高德地图 JSAPI 加载失败，请检查网络连接'; return null }
     loading.value = true
     error.value = null
     return new Promise<AmapRoute | null>((resolve) => {
@@ -336,7 +343,7 @@ export function useAmapWeather() {
 
   async function query(city: string = '成都') {
     const AMap = await waitAMap()
-    if (!AMap) return null
+    if (!AMap) { error.value = '高德地图 JSAPI 加载失败，请检查网络连接'; return null }
     loading.value = true
     error.value = null
     realtime.value = null

@@ -67,8 +67,11 @@ const KEYWORDS = [
 // 中国城市列表（用于判断是否使用高德API）
 const CHINA_CITIES = ['成都', '北京', '上海', '广州', '武汉', '重庆', '西安', '昆明', '哈尔滨', '杭州', '南京', '郑州', '南昌', '福州', '沈阳', '海口', '乌鲁木齐']
 
-// 辅助函数：从高德拉取 POI
-async function fetchAmapAround(city: any, k: any, features: any[], now: string) {
+type City = { name: string; lon: number; lat: number }
+type Keyword = { type: 'hospital' | 'school' | 'residential'; kw: string }
+type Feature = { id: string; coordinates: number[]; properties: Record<string, any> }
+
+async function fetchAmapAround(city: City, k: Keyword, features: Feature[], now: string) {
   try {
     const url = `https://restapi.amap.com/v3/place/around?key=${AMAP_KEY}&location=${city.lon},${city.lat}&keywords=${encodeURIComponent(k.kw)}&radius=20000&offset=10&page=1&extensions=base&output=JSON`
     const data = await $fetch<any>(url, { timeout: 8000 })
@@ -98,9 +101,8 @@ async function fetchAmapAround(city: any, k: any, features: any[], now: string) 
   }
 }
 
-// 为全球城市生成模拟设施数据
-function generateGlobalFacilities(city: any, now: string): any[] {
-  const features: any[] = []
+function generateGlobalFacilities(city: City, now: string): Feature[] {
+  const features: Feature[] = []
   const isChina = CHINA_CITIES.includes(city.name)
   
   // 每个城市生成若干设施（随机偏移坐标）
@@ -173,7 +175,7 @@ function generateGlobalFacilities(city: any, now: string): any[] {
 
 export default defineEventHandler(async () => {
   const now = new Date().toISOString()
-  const features: any[] = []
+  const features: Feature[] = []
   let source = '混合数据源'
   let httpOK = true
 

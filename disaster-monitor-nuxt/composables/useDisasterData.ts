@@ -6,23 +6,24 @@
  * 模块级单例：所有组件共享同一份 reactive 状态
  */
 import { ref, computed } from 'vue'
+import type { DisasterProperties, FacilityProperties, DisasterApiResponse, FacilityApiResponse } from '~/composables/disaster'
 
 export interface DisasterFeature {
   id: string
-  properties: any
+  properties: DisasterProperties
   coordinates: number[]
 }
 
 export interface FacilityFeature {
   id: string
-  properties: any
+  properties: FacilityProperties
   coordinates: number[]
 }
 
 const allDisasters = ref<DisasterFeature[]>([])
 const allFacilities = ref<FacilityFeature[]>([])
-const filterType = ref<'all' | string>('all')
-const filterLevel = ref<'all' | string>('all')
+const filterType = ref<'all' | 'flood' | 'wildfire' | 'earthquake'>('all')
+const filterLevel = ref<'all' | '1' | '2' | '3' | '4'>('all')
 const selectedDisaster = ref<DisasterFeature | null>(null)
 const updatedAt = ref<string>('')
 const sources = ref<string[]>([])
@@ -34,15 +35,14 @@ async function refresh() {
   isLoading.value = true
   error.value = ''
   try {
-    // 并行拉取，但相互独立：一个失败不影响另一个
     const [disasterResult, facilityResult] = await Promise.allSettled([
-      $fetch<any>('/api/disasters', { timeout: 15000 }),
-      $fetch<any>('/api/facilities', { timeout: 15000 })
+      $fetch<DisasterApiResponse>('/api/disasters', { timeout: 15000 }),
+      $fetch<FacilityApiResponse>('/api/facilities', { timeout: 15000 })
     ])
 
     if (disasterResult.status === 'fulfilled' && disasterResult.value) {
       const d = disasterResult.value
-      allDisasters.value = (d.features ?? []).map((x: any) => ({
+      allDisasters.value = (d.features ?? []).map((x) => ({
         id: x.id,
         coordinates: x.coordinates,
         properties: x.properties
@@ -55,7 +55,7 @@ async function refresh() {
 
     if (facilityResult.status === 'fulfilled' && facilityResult.value) {
       const f = facilityResult.value
-      allFacilities.value = (f.features ?? []).map((x: any) => ({
+      allFacilities.value = (f.features ?? []).map((x) => ({
         id: x.id,
         coordinates: x.coordinates,
         properties: x.properties
@@ -90,7 +90,7 @@ const filteredDisasters = computed(() => {
 const stats = computed(() => {
   const s = { flood: 0, wildfire: 0, earthquake: 0 }
   for (const f of filteredDisasters.value) {
-    const t = f.properties?.type
+    const t: string | undefined = f.properties?.type || ''
     if (t === 'flood' || t === 'wildfire' || t === 'earthquake') s[t]++
   }
   return s

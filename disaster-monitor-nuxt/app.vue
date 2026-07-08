@@ -2,5 +2,5 @@
 </script>
 
 <template>
-  <NuxtPage />
+  <NuxtPage /><!-- 渲染路由视图组件 -->
 </template>

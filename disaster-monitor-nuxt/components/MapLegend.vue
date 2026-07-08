@@ -9,7 +9,7 @@ const items = [
   { label: '影响范围', color: 'bg-red-300/50', border: true }
 ]
 </script>
-
+<!-- 地图图例组件 -->
 <template>
   <div class="absolute bottom-4 right-4 bg-white/90 backdrop-blur rounded shadow-md p-3 text-xs z-10">
     <div class="font-bold mb-2 text-slate-700">图例</div>

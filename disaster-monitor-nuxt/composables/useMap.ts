@@ -52,7 +52,7 @@ function facilityStyle(feature: any) {
 }
 
 export function useMap() {
-  const map = ref<Map | null>(null)
+  const map = shallowRef<Map | null>(null)
   const clickedFeature = ref<any>(null)
   // 影响统计：设施数量 + 影响人口 + 受影响设施名称
   const analysisResult = ref<{
@@ -84,19 +84,19 @@ export function useMap() {
     const floodLayer = new VectorLayer({
       source: disasterSource,
       properties: { layerKey: 'disaster' },
-      style: (f: any) => (f.get('type') !== 'flood' ? null : disasterStyle(f)),
+      style: (f: any) => (f.get('type') !== 'flood' ? undefined : disasterStyle(f)),
       zIndex: 5
     })
     const fireLayer = new VectorLayer({
       source: disasterSource,
       properties: { layerKey: 'disaster' },
-      style: (f: any) => (f.get('type') !== 'wildfire' ? null : disasterStyle(f)),
+      style: (f: any) => (f.get('type') !== 'wildfire' ? undefined : disasterStyle(f)),
       zIndex: 5
     })
     const quakeLayer = new VectorLayer({
       source: disasterSource,
       properties: { layerKey: 'disaster' },
-      style: (f: any) => (f.get('type') !== 'earthquake' ? null : disasterStyle(f)),
+      style: (f: any) => (f.get('type') !== 'earthquake' ? undefined : disasterStyle(f)),
       zIndex: 5
     })
     const facLayer = new VectorLayer({ source: facilitySource, style: facilityStyle, zIndex: 4, properties: { layerKey: 'facility' } })
@@ -260,7 +260,12 @@ export function useMap() {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
     for (const f of list) {
       if (!f?.coordinates || !Array.isArray(f.coordinates) || f.coordinates.length < 2) continue
-      const proj = fromLonLat(f.coordinates)
+      let proj: number[]
+      try {
+        proj = fromLonLat(f.coordinates)
+      } catch {
+        continue
+      }
       const feature = new Feature({
         geometry: new Point(proj),
         ...(f.properties || {}),
@@ -359,7 +364,7 @@ export function useMap() {
     bufferSource.addFeature(new Feature({ geometry: circle, type: 'buffer' }))
 
     // 3) 统计设施 —— 用 getFeatures() 直接遍历（不依赖空间索引）
-    const counts = { hospital: 0, school: 0, residential: 0 }
+    const counts: Record<string, number> = { hospital: 0, school: 0, residential: 0 }
     let population = 0
     const details: Array<{ name: string; type: string; distance: number }> = []
     const typeNameMap: Record<string, string> = { hospital: '医院', school: '学校', residential: '居民区' }
@@ -470,8 +475,8 @@ export function useMap() {
     if (!src || !mk) return
     src.clear()
     mk.clear()
-    if (!route || !route.path || !route.path.length === 0) return
-    const projected = route.path.map((c) => fromLonLat(c))
+    if (!route?.path?.length) return
+    const projected = route.path.map((c: number[]) => fromLonLat(c))
     src.addFeature(new Feature({ geometry: new LineString(projected), type: 'route' }))
     // 起点和终点标记
     const start = route.path[0]

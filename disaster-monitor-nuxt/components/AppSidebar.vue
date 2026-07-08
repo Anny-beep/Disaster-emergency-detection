@@ -148,7 +148,7 @@ const paginatedDisasters = computed(() => {
 
 // ---------- 统计：按等级 ----------
 const levelStats = computed(() => {
-  const counts = { 1: 0, 2: 0, 3: 0, 4: 0 }
+  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 }
   for (const f of props.disasters) {
     const lvl = f.properties.level || 4
     if (lvl >= 1 && lvl <= 4) counts[lvl]++
@@ -373,8 +373,9 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
       </div>
     </div>
 
-    <!-- 列表滚动区域 -->
+    <!-- 滚动区域：灾害列表 + 功能面板 -->
     <div class="flex-1 overflow-y-auto min-h-0">
+      <!-- 灾害列表 -->
       <div v-if="paginatedDisasters.length === 0" class="text-center text-slate-400 py-8 text-xs flex flex-col items-center">
         <i class="fa-solid fa-inbox text-3xl mb-2 text-slate-300"></i>
         <span>未找到匹配的灾害记录</span>
@@ -438,11 +439,12 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
         </button>
       </div>
 
-    <!-- ============================================================
-         三、属性查询（筛选）
-         ============================================================ -->
-    <div class="p-3 border-b shrink-0">
-      <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-filter mr-1.5 text-slate-500"></i>属性筛选</h2>
+      <!-- ============================================================
+           功能面板区域
+           ============================================================ -->
+      <!-- 属性查询（筛选） -->
+      <div class="p-3 border-b">
+        <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-filter mr-1.5 text-slate-500"></i>属性筛选</h2>
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div>
           <label class="block text-slate-500 text-[10px] mb-1">灾害类型</label>
@@ -464,15 +466,13 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
           </select>
         </div>
       </div>
-      <button v-if="props.type !== 'all' || props.level !== 'all'" class="mt-2 w-full text-[10px] text-blue-500 hover:text-blue-700 transition py-1 bg-blue-50 rounded border border-blue-200" @click="emit('update:type', 'all'); emit('update:level', 'all')">
-        <i class="fa-solid fa-xmark mr-0.5"></i>清除筛选条件
-      </button>
-    </div>
+        <button v-if="props.type !== 'all' || props.level !== 'all'" class="mt-2 w-full text-[10px] text-blue-500 hover:text-blue-700 transition py-1 bg-blue-50 rounded border border-blue-200" @click="emit('update:type', 'all'); emit('update:level', 'all')">
+          <i class="fa-solid fa-xmark mr-0.5"></i>清除筛选条件
+        </button>
+      </div>
 
-    <!-- ============================================================
-         四、影响范围分析
-         ============================================================ -->
-    <div class="p-3 border-b shrink-0 bg-gradient-to-br from-amber-50 to-orange-50" :class="selected ? 'ring-1 ring-amber-300' : ''">
+      <!-- 影响范围分析 -->
+      <div class="p-3 border-b bg-gradient-to-br from-amber-50 to-orange-50" :class="selected ? 'ring-1 ring-amber-300' : ''">
       <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center">
         <i class="fa-solid fa-bullseye mr-1.5 text-amber-600"></i>影响范围分析
         <span v-if="selected" class="ml-auto text-[9px] text-green-600 flex items-center"><i class="fa-solid fa-circle-check mr-0.5"></i>已选择目标</span>
@@ -582,13 +582,11 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
           <span v-else>受影响区域。请关注该区域设施的安全状况；</span>
         </div>
       </div>
-    </div>
+      </div>
 
-    <!-- ============================================================
-         五、图层控制 & 底图切换
-         ============================================================ -->
-    <div class="p-3 border-b shrink-0">
-      <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-layer-group mr-1.5 text-slate-500"></i>图层控制</h2>
+      <!-- 图层控制 -->
+      <div class="p-3 border-b">
+        <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-layer-group mr-1.5 text-slate-500"></i>图层控制</h2>
       <div class="grid grid-cols-2 gap-1.5 text-xs">
         <label class="flex items-center gap-1.5 p-1.5 rounded border hover:bg-blue-50 transition cursor-pointer" :class="layerVisible.flood ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200'">
           <input type="checkbox" v-model="layerVisible.flood" class="accent-blue-600" @change="emit('toggleLayer', 'flood', layerVisible.flood)">
@@ -617,11 +615,12 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
           <span class="text-[9px] text-slate-400 ml-auto">（聚合展示）</span>
         </label>
       </div>
-    </div>
+      </div>
 
-    <div class="p-3 border-b shrink-0">
-      <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-map mr-1.5 text-slate-500"></i>底图切换</h2>
-      <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+      <!-- 底图切换 -->
+      <div class="p-3 border-b">
+        <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-map mr-1.5 text-slate-500"></i>底图切换</h2>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
         <button v-for="(m, i) in [
             { name: '高德标准', icon: 'fa-map', color: 'text-blue-500' },
             { name: '高德卫星', icon: 'fa-satellite', color: 'text-green-600' },
@@ -630,13 +629,11 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
           <i :class="['fa-solid', m.icon, m.color]" class="mr-1"></i>{{ m.name }}
         </button>
       </div>
-    </div>
+      </div>
 
-    <!-- ============================================================
-         六、地理信息查询 （折叠式，放在最后）
-         ============================================================ -->
-    <div class="p-3 border-b shrink-0">
-      <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-location-dot mr-1.5 text-slate-500"></i>地理信息查询</h2>
+      <!-- 地理信息查询（折叠式） -->
+      <div class="p-3 border-b">
+        <h2 class="font-bold text-slate-700 text-sm mb-2 flex items-center"><i class="fa-solid fa-location-dot mr-1.5 text-slate-500"></i>地理信息查询</h2>
       <div class="space-y-1.5 text-xs">
         <button v-if="activeAmapPanel !== 'poi'" class="w-full px-2 py-1.5 rounded border hover:bg-blue-50 transition text-left flex items-center" @click="activeAmapPanel = 'poi'">
           <i class="fa-solid fa-search mr-2 text-blue-500"></i>POI 兴趣点搜索
@@ -723,7 +720,7 @@ function disasterMetric(f: DisasterFeature): { label: string; value: string }[] 
           <i class="fa-solid fa-eraser mr-1"></i>清除搜索标记
         </button>
       </div>
-    </div>
+      </div>
     </div>
 
   </aside>

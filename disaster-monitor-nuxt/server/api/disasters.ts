@@ -60,7 +60,7 @@ type DisasterFeature = {
   coordinates: number[]
 }
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async () => {
   const config = useRuntimeConfig()
   const useMockFallback = (config.public?.useMockFallback ?? '1') === '1'
 

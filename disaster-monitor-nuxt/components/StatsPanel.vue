@@ -3,7 +3,7 @@ const props = defineProps<{
   stats: { flood: number; wildfire: number; earthquake: number }
 }>()
 </script>
-
+<!-- 灾害统计面板组件 -->
 <template>
   <div class="absolute top-4 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur rounded-lg shadow-lg px-4 py-2 z-10 flex items-center gap-4 text-sm">
     <div class="flex items-center gap-2">

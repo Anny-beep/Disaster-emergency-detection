@@ -1,5 +1,5 @@
-﻿﻿﻿﻿﻿﻿﻿﻿<script setup lang="ts"></script>
-
+﻿﻿<script setup lang="ts"></script>
+<!-- 操作提示面板组件 -->
 <template>
   <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur rounded shadow-lg text-xs text-gray-600 z-10">
     <div class="px-3 py-2 border-b bg-gray-50 rounded-t-lg font-medium"><i class="fa-solid fa-circle-info mr-1"></i>操作提示</div>
@@ -11,4 +11,5 @@
     </ul>
   </div>
 </template>
+
 
